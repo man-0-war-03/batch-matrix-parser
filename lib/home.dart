@@ -1,32 +1,39 @@
+// Upload step: pick an image and move to review.
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'process_screen.dart';
+import 'utils.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text("Upload an image of your matrices"),
-            Text("\nCapture all matrices in a single image, matrices are processed from left to right row by row"),
-            SizedBox(height: 40),
-            ElevatedButton(
-              onPressed: () => _pickImage(context),
-              child: const Text("Upload Image"),
-            ),
-          ],
-        ),
+    // Upload page content; file picking logic is below.
+    return ToolPageShell(
+      title: 'Import worksheet image',
+      currentStep: ToolStep.upload,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Upload one image containing all matrices.'),
+          const SizedBox(height: 8),
+          const Text(
+            'Matrices will be processed from left to right, row by row.',
+            style: TextStyle(color: Colors.black54),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: () => _pickImage(context),
+            child: const Text('Upload Image'),
+          ),
+        ],
       ),
     );
   }
 }
 
+// Pick one image and navigate to the review step with its path.
 Future<void> _pickImage(BuildContext context) async {
   final result = await FilePicker.pickFiles(
     type: FileType.image,

@@ -1,6 +1,10 @@
+// Review step: preview the selected image before extraction/export.
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'download_screen.dart';
+import 'utils.dart';
 
 class ProcessScreen extends StatelessWidget {
   final String image;
@@ -9,42 +13,60 @@ class ProcessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Display-only filename for the review screen.
     final imageName = image.split(RegExp(r'[\\/]')).last;
 
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text("$imageName is ready for processing"),
-            SizedBox(height: 40),
-            ElevatedButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const DownloadScreen(),
-                ),
+    return ToolPageShell(
+      title: 'Review selected image',
+      currentStep: ToolStep.review,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.file(
+              File(image),
+              fit: BoxFit.cover,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            imageName,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Ready for extraction',
+            style: TextStyle(color: Colors.black54),
+          ),
+          const SizedBox(height: 24),
+          // Proceed to export step (extraction is simulated by the app flow).
+          ElevatedButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const DownloadScreen(),
               ),
-              child: Text("Process Image"),
             ),
-            SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () => _pickAnotherImage(context),
-              child: Text("Replace Image"),
-            ),
-            SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text("Cancel"),
-            )
-          ],
-        ),
+            child: const Text('Extract Matrices'),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => _pickAnotherImage(context),
+            child: const Text('Replace Image'),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+        ],
       ),
     );
   }
 }
 
+// Replace the current image and stay on this step.
 Future<void> _pickAnotherImage(BuildContext context) async {
   final result = await FilePicker.pickFiles(
     type: FileType.image,
