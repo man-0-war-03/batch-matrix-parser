@@ -1,4 +1,5 @@
 // Shared page shell and plain-text progress header.
+
 import 'package:flutter/material.dart';
 
 // High-level workflow steps used by the progress header.

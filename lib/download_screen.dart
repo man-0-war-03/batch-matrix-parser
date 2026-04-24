@@ -1,4 +1,5 @@
-// Export step: simulate processing, then let the user save the bundled Excel file.
+// Export step: Processing, then let the user save the parsed Excel file.
+
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
